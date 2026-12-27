@@ -1,0 +1,82 @@
+{
+  "name": "TranscriptFeed — YouTube Playlist RAG Ingestion",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "When Clicking Execute",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "resource": "transcript",
+        "operation": "batch",
+        "batchSource": "playlist",
+        "batchPlaylist": "PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf",
+        "batchOptions": {
+          "limit": 25,
+          "lang": "en,auto",
+          "format": "json",
+          "strip_noise": true,
+          "chunk_tokens": 512,
+          "overlap_tokens": 64,
+          "include_segments": false,
+          "stt_fallback": false
+        }
+      },
+      "id": "transcriptfeed-batch-1",
+      "name": "TranscriptFeed Batch Chunks",
+      "type": "n8n-nodes-transcriptfeed.transcriptFeed",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "credentials": {
+        "transcriptFeedApi": {
+          "name": "TranscriptFeed API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flatten batch results into vector-DB-ready records with citation metadata.\nconst payload = $input.first().json;\nconst results = Array.isArray(payload.results) ? payload.results : [];\nconst records = [];\n\nfor (const item of results) {\n  if (item.status !== 'ok' || !item.transcript) continue;\n  const tx = item.transcript;\n  const chunks = Array.isArray(tx.chunks) ? tx.chunks : [];\n  for (const chunk of chunks) {\n    records.push({\n      json: {\n        id: `${tx.video_id}:${chunk.index}`,\n        text: chunk.text,\n        metadata: {\n          video_id: tx.video_id,\n          title: tx.title,\n          channel: tx.channel,\n          language: tx.language,\n          transcript_source: tx.transcript_source,\n          chapter_title: chunk.chapter_title ?? null,\n          start_seconds: chunk.start,\n          end_seconds: chunk.end,\n          timestamp_url: chunk.timestamp_url,\n          approx_tokens: chunk.approx_tokens,\n        },\n      },\n    });\n  }\n}\n\nreturn records;"
+      },
+      "id": "code-flatten-chunks-1",
+      "name": "Build Vector Records",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "When Clicking Execute": {
+      "main": [
+        [
+          {
+            "node": "TranscriptFeed Batch Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TranscriptFeed Batch Chunks": {
+      "main": [
+        [
+          {
+            "node": "Build Vector Records",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="TranscriptFeed mark">
+  <defs>
+    <linearGradient id="tf-base" x1="5" y1="2" x2="58" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#131F36"/>
+      <stop offset="0.58" stop-color="#0C1425"/>
+      <stop offset="1" stop-color="#08272B"/>
+    </linearGradient>
+    <linearGradient id="tf-rim" x1="8" y1="0" x2="52" y2="64" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5E9E6" stop-opacity="0.26"/>
+      <stop offset="0.52" stop-color="#93BCCB" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#43D7C2" stop-opacity="0.24"/>
+    </linearGradient>
+    <linearGradient id="tf-play" x1="15" y1="13" x2="22" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#72EFDB"/>
+      <stop offset="0.48" stop-color="#32D6BF"/>
+      <stop offset="1" stop-color="#10AE9E"/>
+    </linearGradient>
+    <linearGradient id="tf-upper" x1="31" y1="26" x2="43" y2="13" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#BDDEE4"/>
+      <stop offset="0.58" stop-color="#E6F2F5"/>
+      <stop offset="1" stop-color="#F8FAFC"/>
+    </linearGradient>
+    <linearGradient id="tf-lower" x1="31" y1="38" x2="43" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#48DEC7"/>
+      <stop offset="0.58" stop-color="#87EFDD"/>
+      <stop offset="1" stop-color="#BCF8EB"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tf-base)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="url(#tf-rim)" stroke-width="1"/>
+  <path d="M13 14.56 Q13 13 14.2 14 L34.84 31.2 Q35.8 32 34.84 32.8 L14.2 50 Q13 51 13 49.44 Z" fill="url(#tf-play)"/>
+  <path d="M21 13 H49 A3 3 0 0 1 52 16 V25 A3 3 0 0 1 49 28 H39 Z" fill="url(#tf-upper)"/>
+  <path d="M21 51 H49 A3 3 0 0 0 52 48 V39 A3 3 0 0 0 49 36 H39 Z" fill="url(#tf-lower)"/>
+</svg>

@@ -1,0 +1,59 @@
+{
+  "name": "n8n-nodes-transcriptfeed",
+  "version": "0.1.0",
+  "description": "n8n community node for TranscriptFeed: YouTube transcripts, batch RAG chunking, video metadata, channel RSS, playlists, search, and comments.",
+  "keywords": [
+    "n8n-community-node-package",
+    "transcriptfeed",
+    "youtube",
+    "youtube-transcript-api",
+    "youtube-captions",
+    "rag",
+    "mcp",
+    "subtitles",
+    "ai-agents",
+    "llm"
+  ],
+  "license": "MIT",
+  "homepage": "https://transcriptfeed.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/transcriptfeed/n8n-nodes-transcriptfeed.git"
+  },
+  "bugs": {
+    "url": "https://github.com/transcriptfeed/n8n-nodes-transcriptfeed/issues"
+  },
+  "author": {
+    "name": "TranscriptFeed",
+    "email": "support@transcriptfeed.com",
+    "url": "https://transcriptfeed.com"
+  },
+  "main": "dist/nodes/TranscriptFeed/TranscriptFeed.node.js",
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.mjs",
+    "dev": "tsc --watch",
+    "prepublishOnly": "npm run build"
+  },
+  "files": [
+    "dist",
+    "workflows",
+    "README.md",
+    "LICENSE"
+  ],
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/TranscriptFeedApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/TranscriptFeed/TranscriptFeed.node.js"
+    ]
+  },
+  "peerDependencies": {
+    "n8n-workflow": "*"
+  },
+  "devDependencies": {
+    "n8n-workflow": "^3.7.3",
+    "typescript": "^5.7.2"
+  }
+}

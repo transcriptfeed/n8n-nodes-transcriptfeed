@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Validate workflow templates JSON
+        run: |
+          node -e "const fs=require('fs'); for (const f of fs.readdirSync('workflows')) { const j=JSON.parse(fs.readFileSync('workflows/'+f,'utf8')); if (!Array.isArray(j.nodes) || !j.connections) throw new Error('Invalid workflow '+f); console.log('Validated', f, j.nodes.length, 'nodes'); }"
+      - name: Pack dry run
+        if: matrix.node == 20
+        run: npm pack --dry-run

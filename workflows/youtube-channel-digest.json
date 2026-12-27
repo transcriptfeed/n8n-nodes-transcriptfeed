@@ -1,0 +1,139 @@
+{
+  "name": "TranscriptFeed — YouTube Channel Digest (0 cr RSS)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every 6 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "resource": "channel",
+        "operation": "getLatest",
+        "channel": "@GoogleDevelopers",
+        "channelLatestOptions": {
+          "include_shorts": false
+        }
+      },
+      "id": "transcriptfeed-rss-1",
+      "name": "TranscriptFeed Channel RSS",
+      "type": "n8n-nodes-transcriptfeed.transcriptFeed",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "credentials": {
+        "transcriptFeedApi": {
+          "name": "TranscriptFeed API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Emit only unseen videos using workflow static data as a durable high-water mark.\nconst state = $getWorkflowStaticData('global');\nconst seen = new Set(Array.isArray(state.seenVideoIds) ? state.seenVideoIds : []);\nconst items = Array.isArray($input.first().json.items) ? $input.first().json.items : [];\nconst fresh = items.filter((item) => item.video_id && !seen.has(item.video_id));\n\nfor (const item of fresh) {\n  seen.add(item.video_id);\n}\n// Retain the latest 200 seen IDs to keep workflow static data bounded.\nstate.seenVideoIds = Array.from(seen).slice(-200);\n\nreturn fresh.map((item) => ({\n  json: {\n    video_id: item.video_id,\n    title: item.title,\n    url: item.url,\n    published_at: item.published_at,\n    is_short: item.is_short,\n  },\n}));"
+      },
+      "id": "code-dedupe-rss-1",
+      "name": "Keep New Uploads Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "resource": "transcript",
+        "operation": "get",
+        "video": "={{ $json.video_id }}",
+        "transcriptOptions": {
+          "lang": "en,auto",
+          "format": "markdown",
+          "strip_noise": true,
+          "include_timestamps": true,
+          "stt_fallback": false
+        }
+      },
+      "id": "transcriptfeed-tx-1",
+      "name": "TranscriptFeed Markdown Transcript",
+      "type": "n8n-nodes-transcriptfeed.transcriptFeed",
+      "typeVersion": 1,
+      "position": [940, 300],
+      "credentials": {
+        "transcriptFeedApi": {
+          "name": "TranscriptFeed API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format a concise digest entry suitable for Slack, Discord, email, or LLM summarization.\nreturn $input.all().map((item, idx) => {\n  const meta = $('Keep New Uploads Only').itemMatching(idx).json;\n  const content = String(item.json.content ?? '');\n  const preview = content.length > 1200 ? `${content.slice(0, 1200)}...` : content;\n  return {\n    json: {\n      video_id: meta.video_id,\n      title: meta.title,\n      url: meta.url,\n      published_at: meta.published_at,\n      markdown_preview: preview,\n      markdown_length: content.length,\n    },\n  };\n});"
+      },
+      "id": "code-format-digest-1",
+      "name": "Format Channel Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1180, 300]
+    }
+  ],
+  "connections": {
+    "Every 6 Hours": {
+      "main": [
+        [
+          {
+            "node": "TranscriptFeed Channel RSS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TranscriptFeed Channel RSS": {
+      "main": [
+        [
+          {
+            "node": "Keep New Uploads Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep New Uploads Only": {
+      "main": [
+        [
+          {
+            "node": "TranscriptFeed Markdown Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TranscriptFeed Markdown Transcript": {
+      "main": [
+        [
+          {
+            "node": "Format Channel Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
