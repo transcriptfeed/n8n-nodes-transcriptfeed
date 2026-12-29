@@ -2,7 +2,7 @@
 
 MIT-licensed n8n community node (`usableAsTool: true`) and importable workflow templates for the [TranscriptFeed YouTube Transcript API](https://transcriptfeed.com) (`v1.0.0`).
 
-> **Tip:** To connect n8n AI Agents directly over MCP instead of individual node actions, use the built-in Streamable HTTP endpoint at `https://transcriptfeed.com/mcp` (see the [MCP Setup Guide](https://transcriptfeed.com/mcp-guide)).
+> **Tip:** To connect n8n AI Agents directly over MCP, use the built-in Streamable HTTP endpoint at `https://transcriptfeed.com/mcp` (see the [MCP Setup Guide](https://transcriptfeed.com/mcp-guide)).
 
 ## Installation
 
@@ -67,7 +67,9 @@ npm run build
 ## Links
 
 - Documentation: https://transcriptfeed.com/docs
+- n8n & Dify Integration Guide: https://transcriptfeed.com/guides/youtube-transcripts-n8n-dify
 - MCP Setup Guide: https://transcriptfeed.com/mcp-guide
+- Dify Marketplace Plugin: https://marketplace.dify.ai/plugin/transcriptfeed/transcriptfeed
 - Public Docs & Guides: https://github.com/transcriptfeed/docs
 - MCP stdio Proxy & Skills: https://github.com/transcriptfeed/transcriptfeed-mcp
 
